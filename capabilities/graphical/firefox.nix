@@ -17,6 +17,15 @@ in
   options.host.firefox = {
     enable = lib.mkEnableOption "Enable Firefox";
 
+    disableHttp3 = lib.mkOption {
+      type = lib.types.bool;
+      default = true;
+      description = ''
+        Disable HTTP/3 (QUIC/UDP) in Firefox to work around slow uploads.
+        Set to false on systems that should use HTTP/3 instead.
+      '';
+    };
+
     # Opt-in: the private site supplies the ciphertext and must ensure that
     # the host is an encryption recipient before enabling this integration.
     bitwardenManagedEnvironment =
@@ -135,6 +144,17 @@ in
 
         # Low-level preference overrides
         Preferences = {
+          # YouTube uploads over HTTP/3 were around 1 MB/s on a gigabit
+          # uplink; retrying with HTTP/3 disabled made uploads much faster.
+          # The underlying browser/network/endpoint cause is not isolated.
+          # Default to TCP-based HTTP, but allow hosts to opt out via
+          # host.firefox.disableHttp3 = false. Revisit after browser/network
+          # updates by comparing the same upload with HTTP/3 on and off.
+          "network.http.http3.enable" = {
+            Value = !cfg.disableHttp3;
+            Status = "locked";
+          };
+
           "widget.use-xdg-desktop-portal.file-picker" = 1; # Use system file picker
           "browser.tabs.loadInBackground" = true;
           "media.ffmpeg.vaapi.enabled" = true; # Enable hardware video acceleration

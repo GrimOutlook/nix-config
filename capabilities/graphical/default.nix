@@ -21,6 +21,7 @@ in
         "display-manager"
         "firefox"
         "graphical-programs"
+        "idle"
         "niri"
         "look"
         "nerd-fonts"

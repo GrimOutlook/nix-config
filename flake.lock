@@ -726,26 +726,6 @@
         "type": "github"
       }
     },
-    "noctalia-greeter": {
-      "inputs": {
-        "nixpkgs": [
-          "nixpkgs"
-        ]
-      },
-      "locked": {
-        "lastModified": 1796207535,
-        "narHash": "sha256-5uMVZBqk380slyIprYIV0Vaz/nnMdDYE+uXCzc7lmxM=",
-        "owner": "noctalia-dev",
-        "repo": "noctalia-greeter",
-        "rev": "ed365d282a78d0950c5fde55b716a6897db9e2ca",
-        "type": "github"
-      },
-      "original": {
-        "owner": "noctalia-dev",
-        "repo": "noctalia-greeter",
-        "type": "github"
-      }
-    },
     "nur": {
       "inputs": {
         "flake-parts": [
@@ -812,10 +792,10 @@
         "nixpkgs-realtime": "nixpkgs-realtime",
         "nixpkgs-unstable": "nixpkgs-unstable",
         "nixvim": "nixvim",
-        "noctalia-greeter": "noctalia-greeter",
         "opencode-permission-reviewer": "opencode-permission-reviewer",
         "smart-scrolloff-nvim": "smart-scrolloff-nvim",
         "stylix": "stylix",
+        "thyx": "thyx",
         "tiny-code-action-nvim": "tiny-code-action-nvim",
         "treefmt-nix": "treefmt-nix",
         "wayfinder-nvim": "wayfinder-nvim"
@@ -982,6 +962,26 @@
       "original": {
         "owner": "nix-systems",
         "repo": "default",
+        "type": "github"
+      }
+    },
+    "thyx": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1782491382,
+        "narHash": "sha256-JB132Bwzq6UpXP5y6slNAYE00q8qJdyTRUzaiUpGbqw=",
+        "owner": "rccyx",
+        "repo": "thyx",
+        "rev": "68a0d7d9617ae8b110490810993005131bfa1f21",
+        "type": "github"
+      },
+      "original": {
+        "owner": "rccyx",
+        "repo": "thyx",
         "type": "github"
       }
     },

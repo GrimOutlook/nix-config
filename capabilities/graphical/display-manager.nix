@@ -7,61 +7,72 @@
 }:
 let
   cfg = config.host.display-manager;
-  settingsFormat = pkgs.formats.toml { };
+  idle = config.host.idle;
+  swaymsg = "${pkgs.sway}/bin/swaymsg";
+  idleArgs =
+    lib.optionals (idle.displayOffAfter != null) [
+      "timeout"
+      (toString idle.displayOffAfter)
+      "${swaymsg} output '*' power off"
+      "resume"
+      "${swaymsg} output '*' power on"
+    ]
+    ++ lib.optionals (idle.suspendAfter != null) [
+      "timeout"
+      (toString idle.suspendAfter)
+      "${pkgs.systemd}/bin/systemctl suspend"
+    ];
+  swayConfig = pkgs.writeText "sddm-sway.conf" ''
+    xwayland disable
+    output * bg #111111 solid_color
+    input * xkb_layout us
+    seat * hide_cursor 5000
+    default_border none
+    for_window [app_id=".*"] fullscreen enable
+    ${lib.optionalString (idle.enable && idleArgs != [ ]) ''
+      exec ${pkgs.swayidle}/bin/swayidle -w ${lib.escapeShellArgs idleArgs}
+    ''}
+    ${cfg.extraConfig}
+  '';
 in
 {
-  imports = [
-    inputs.nix-config.inputs.noctalia-greeter.nixosModules.default
-  ];
+  imports = [ inputs.nix-config.inputs.thyx.nixosModules.default ];
 
   options.host.display-manager = {
-    enable = lib.mkEnableOption "Enable display manager (noctalia-greeter)";
-
-    settings = lib.mkOption {
-      inherit (settingsFormat) type;
-      # Prefer Niri on the graphical test branch. Hyprland exposes both direct
-      # and UWSM-managed sessions; when enabled instead, prefer its
-      # direct session for every host using the Hyprland capability while
-      # preserving any host-specific greeter settings.
-      apply =
-        settings:
-        if config.host.niri.enable then
-          lib.recursiveUpdate { session.default = "niri"; } settings
-        else if config.host.hyprland.enable then
-          lib.recursiveUpdate { session.default = "Hyprland"; } settings
-        else
-          settings;
-      description = ''
-        Rendered to `/var/lib/noctalia-greeter/greeter.toml`. The greeter falls
-        back to its own defaults for anything absent, so this only needs to
-        carry what differs -- see `examples/greeter.toml` upstream for the full
-        set of keys.
-
-        A host that sets this replaces the default wholesale, so a multi-monitor
-        host declaring `[output]` has to repeat the keyboard/cursor keys below.
-        The option is a plain attrset with no merge function of its own, so two
-        partial definitions would collide rather than combine.
-      '';
-      default = {
-        keyboard.layout = "us";
-        cursor.size = 24;
-      };
+    enable = lib.mkEnableOption "SDDM with Thyx and a Sway greeter compositor";
+    extraConfig = lib.mkOption {
+      type = lib.types.lines;
+      default = "";
+      description = "Additional Sway configuration for the SDDM greeter only (for example output layout).";
     };
   };
 
   config = lib.mkIf cfg.enable {
-    # Replaced regreet, to match the Noctalia shell the session itself runs.
-    # The module turns on greetd and points it at `noctalia-greeter-session`,
-    # which brings up the greeter's own wlroots compositor -- unlike regreet it
-    # does not need to be launched inside Hyprland, and it takes its monitor
-    # layout from `settings.output` rather than from a compositor config.
-    #
-    # Wallpaper/palette syncing from the shell is a Noctalia v5 feature and we
-    # run v4 from nixpkgs, so the greeter's own defaults apply here rather than
-    # anything inherited from the session.
-    services.displayManager.noctalia-greeter = {
-      enable = true;
-      settings = cfg.settings;
+    services.displayManager = {
+      defaultSession = lib.mkDefault (if config.host.niri.enable then "niri" else "hyprland");
+      sddm = {
+        thyx.enable = true;
+        wayland = {
+          enable = true;
+          compositorCommand = "${pkgs.sway}/bin/sway --config ${swayConfig}";
+        };
+        settings.General.GreeterEnvironment = "QT_WAYLAND_SHELL_INTEGRATION=xdg-shell";
+      };
     };
+
+    # Sway needs the normal logind/seat access setup even on Niri desktops.
+    programs.sway.enable = true;
+
+    # Permit only the active, local SDDM greeter to request suspend. Desktop
+    # sessions retain the normal logind policy; never grant ignore-inhibit.
+    security.polkit.extraConfig = lib.mkIf idle.enable ''
+      polkit.addRule(function(action, subject) {
+        if (subject.user === "sddm" && subject.local && subject.active &&
+            (action.id === "org.freedesktop.login1.suspend" ||
+             action.id === "org.freedesktop.login1.suspend-multiple-sessions")) {
+          return polkit.Result.YES;
+        }
+      });
+    '';
   };
 }

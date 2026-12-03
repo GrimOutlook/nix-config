@@ -25,7 +25,8 @@ in
           OnAccessExcludeUname = "clamav";
         };
       };
-      scanner.enable = true;
+      # Scheduled scans are opt-in; keep clamd and signature updates enabled.
+      scanner.enable = lib.mkDefault false;
       updater.enable = true;
     };
   };

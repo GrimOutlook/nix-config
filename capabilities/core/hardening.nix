@@ -455,8 +455,10 @@ in
           "vm.mmap_rnd_bits" = lib.mkIf pkgs.stdenv.hostPlatform.isx86 (lib.mkDefault 32);
           "vm.mmap_rnd_compat_bits" = lib.mkIf pkgs.stdenv.hostPlatform.isx86 (lib.mkDefault 16);
 
-          # Disable ftrace debugging
-          "kernel.ftrace_enabled" = lib.mkDefault false;
+          # Disable ftrace where supported. Some kernels expose this sysctl
+          # but reject writes with EOPNOTSUPP. The leading '-' makes failure
+          # non-fatal so this best-effort control cannot block activation.
+          "-kernel.ftrace_enabled" = lib.mkDefault false;
 
           # Mitigate SYN flood DoS attacks (kernel default, set explicitly)
           "net.ipv4.tcp_syncookies" = lib.mkDefault true;

@@ -10,18 +10,18 @@
 
   host.niri.extraConfig = lib.mkIf config.host.niri.enable ''
     output "DP-3" {
-        mode "2560x1440@239.99"
+        mode "2560x1440@239.992"
         position x=0 y=0
         scale 1
     }
     output "DP-2" {
-        mode "2560x1440@239.99"
+        mode "2560x1440@239.992"
         position x=2560 y=-1120
         transform "270"
         scale 1
     }
     output "DP-1" {
-        mode "2560x1440@239.99"
+        mode "2560x1440@239.992"
         position x=0 y=-1440
         scale 1
     }

@@ -12,6 +12,15 @@
       ];
       center = [ { id = "MediaMini"; } ];
       right = [
+        {
+          id = "CustomButton";
+          icon = "mouse";
+          showIcon = true;
+          textCommand = ''sabre-battery --json | jq -r 'if .status == "ok" then "\(.percentage)%" else "—" end' '';
+          textIntervalMs = 30000;
+          textStream = false;
+          leftClickUpdateText = true;
+        }
         { id = "Volume"; }
         { id = "Microphone"; }
         {

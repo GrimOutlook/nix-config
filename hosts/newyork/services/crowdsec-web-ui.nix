@@ -19,7 +19,7 @@ in
   virtualisation.oci-containers = {
     backend = "podman";
     containers.crowdsec-web-ui = {
-      image = "ghcr.io/theduffman85/crowdsec-web-ui:latest";
+      image = "ghcr.io/theduffman85/crowdsec-web-ui:latest@sha256:30534a7a0179c02479c63d8f55f2e0a3525ba527e2356ae7694bb475c392ef15";
       ports = [ "127.0.0.1:${toString port}:3000" ];
       environment = {
         CONFIG_SERVER_PORT = "3000";

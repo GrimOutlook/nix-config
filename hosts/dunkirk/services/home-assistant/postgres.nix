@@ -1,4 +1,4 @@
-{ ... }:
+{ pkgs, ... }:
 let
   # The server has no network at all (`--network=none`) and listens only on
   # this socket, which the Home Assistant container mounts. The directory
@@ -30,7 +30,7 @@ in
   virtualisation.oci-containers.containers.hass-postgres = {
     # Only the major version is pinned: minor updates are drop-in, but a new
     # major needs a dump/restore (or pg_upgrade) of ${dataDir}.
-    image = "docker.io/library/postgres:17";
+    image = "docker.io/library/postgres:17@sha256:97fb53376be3e4fb1a8a61421daa69dcc3bf2fa39bda3259f5245f9a455af1a9";
     environment = {
       POSTGRES_USER = "homeassistant";
       POSTGRES_DB = "homeassistant";
@@ -63,6 +63,22 @@ in
     dependsOn = [ "hass-postgres" ];
     volumes = [ "${socketDir}:${containerSocketDir}" ];
   };
+
+  # Fail closed before migrations: HA is stopped, while PostgreSQL stays up
+  # for a consistent logical dump. Keep private configuration/PINs root-only.
+  systemd.services.podman-homeassistant.serviceConfig.ExecStartPre = [
+    "+${pkgs.writeShellScript "homeassistant-pre-upgrade-backup" ''
+      set -eu
+      umask 077
+      dir=/var/backup/public-service-updates
+      ${pkgs.coreutils}/bin/install -d -m 0700 "$dir"
+      stamp=$(${pkgs.coreutils}/bin/date +%Y%m%d-%H%M%S)
+      ${pkgs.gnutar}/bin/tar -czf "$dir/homeassistant-$stamp.tar.gz.tmp" -C /var/lib hass
+      ${pkgs.coreutils}/bin/mv "$dir/homeassistant-$stamp.tar.gz.tmp" "$dir/homeassistant-$stamp.tar.gz"
+      ${pkgs.podman}/bin/podman exec hass-postgres pg_dump -U homeassistant -Fc homeassistant > "$dir/homeassistant-$stamp.dump.tmp"
+      ${pkgs.coreutils}/bin/mv "$dir/homeassistant-$stamp.dump.tmp" "$dir/homeassistant-$stamp.dump"
+    ''}"
+  ];
 
   # The image ships psycopg2. The recorder retries its connection for ~30s,
   # which covers Postgres still starting up after the container starts.

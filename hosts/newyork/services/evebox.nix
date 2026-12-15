@@ -17,7 +17,7 @@ in
   virtualisation.oci-containers = {
     backend = "podman";
     containers.evebox = {
-      image = "jasonish/evebox:latest";
+      image = "jasonish/evebox:latest@sha256:7a53450796859f0ac0e12ad04acc76008a79f4094e62331855033d13b9504b92";
       cmd = [
         "evebox"
         "server"

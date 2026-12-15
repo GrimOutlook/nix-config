@@ -17,11 +17,11 @@ let
   # container below), so this tag -- not flake.lock -- is what pins and
   # upgrades it. The custom components below have minimum versions; check
   # them when bumping this.
-  homeAssistantImage = "ghcr.io/home-assistant/home-assistant:2026.10.4";
+  homeAssistantImage = "ghcr.io/home-assistant/home-assistant:2026.12.2@sha256:03c0f60f78b6957be16883a996aca11ba3b8bb9cdde4110e6f926a85cdcb2c6d";
   # Major versions migrate the config entry one way (4.x -> 6.0 did both the
   # 5.0 and 6.0 migrations); read the upgrade guide in
   # github.com/raman325/lock_code_manager/wiki before bumping one.
-  lockCodeManagerVersion = "6.0.0";
+  lockCodeManagerVersion = "10.0.0";
   lockCodeManagerComponent = pkgs.buildHomeAssistantComponent {
     owner = "raman325";
     domain = "lock_code_manager";
@@ -30,7 +30,7 @@ let
     sourceRoot = ".";
     src = pkgs.fetchurl {
       url = "https://github.com/raman325/lock_code_manager/releases/download/${lockCodeManagerVersion}/lock_code_manager.zip";
-      hash = "sha256-uxv1jZhQmCYMVGoPsYfXzm04XPrCAnlo05Zi3O9KpqY=";
+      hash = "sha256-aIwOaWOMja0hOGfkVlD38KmaJk27tb/0CJHwyeO+aEI=";
     };
   };
   hacsComponent = pkgs.buildHomeAssistantComponent rec {
@@ -61,12 +61,12 @@ let
   frigateComponent = pkgs.buildHomeAssistantComponent rec {
     owner = "blakeblackshear";
     domain = "frigate";
-    version = "5.15.6";
+    version = "5.16.0";
     src = pkgs.fetchFromGitHub {
       inherit owner;
       repo = "frigate-hass-integration";
       tag = "v${version}";
-      hash = "sha256-xh8+X4C6QCb2Y4fbo60xCX3QuXEktbopB2DbOTfzAhA=";
+      hash = "sha256-+f56j55dqrhEx5vjaGx78cXhFo7GPZ/HAXsDCt29+H4=";
     };
     # Same as HACS: the container pip-installs the requirements.
     dontCheckManifest = true;

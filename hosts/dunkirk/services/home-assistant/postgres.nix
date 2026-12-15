@@ -73,8 +73,9 @@ in
       dir=/var/backup/public-service-updates
       ${pkgs.coreutils}/bin/install -d -m 0700 "$dir"
       stamp=$(${pkgs.coreutils}/bin/date +%Y%m%d-%H%M%S)
-      ${pkgs.gnutar}/bin/tar --use-compress-program=${pkgs.gzip}/bin/gzip -cf "$dir/homeassistant-$stamp.tar.gz.tmp" -C /var/lib hass
-      ${pkgs.coreutils}/bin/mv "$dir/homeassistant-$stamp.tar.gz.tmp" "$dir/homeassistant-$stamp.tar.gz"
+      # Avoid CPU-bound compression extending the automation outage.
+      ${pkgs.gnutar}/bin/tar -cf "$dir/homeassistant-$stamp.tar.tmp" -C /var/lib hass
+      ${pkgs.coreutils}/bin/mv "$dir/homeassistant-$stamp.tar.tmp" "$dir/homeassistant-$stamp.tar"
       ${pkgs.podman}/bin/podman exec hass-postgres pg_dump -U homeassistant -Fc homeassistant > "$dir/homeassistant-$stamp.dump.tmp"
       ${pkgs.coreutils}/bin/mv "$dir/homeassistant-$stamp.dump.tmp" "$dir/homeassistant-$stamp.dump"
     ''}"

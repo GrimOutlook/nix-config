@@ -19,7 +19,7 @@ in
   virtualisation.oci-containers = {
     backend = "podman";
     containers.fail2ban-ui = {
-      image = "swissmakers/fail2ban-ui:latest";
+      image = "swissmakers/fail2ban-ui:latest@sha256:f667a3c56921229cdb527524cfcd7d652c7c063cef68864ec2b809a57d5c3f75";
       ports = [ "127.0.0.1:${toString port}:8080" ];
       environment = {
         PORT = "8080";

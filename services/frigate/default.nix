@@ -1,6 +1,8 @@
 {
   cameraConfigs,
   birdseye ? { },
+  plusModel ? null,
+  plusApiKeySecret ? null,
   streams,
   secretFiles,
   secretEnvironment,
@@ -152,13 +154,18 @@ let
       device = "pci";
     };
 
-    model = {
-      model_type = "yolo-generic";
-      width = 320;
-      height = 320;
-      path = "/config/model_cache/${yolov9ModelFile}";
-      labelmap_path = "/config/${yolov9LabelmapFile}";
-    };
+    # Frigate+ supplies the model dimensions, label map and detector metadata.
+    model =
+      if plusModel != null then
+        { path = plusModel; }
+      else
+        {
+          model_type = "yolo-generic";
+          width = 320;
+          height = 320;
+          path = "/config/model_cache/${yolov9ModelFile}";
+          labelmap_path = "/config/${yolov9LabelmapFile}";
+        };
 
     objects = {
       # Per-camera overrides (see cameras/driveway.nix) add car/bicycle back in.
@@ -275,7 +282,8 @@ in
       frigateCfgTemplate
       config.age.secrets.frigate-proxy-auth-secret.file
       config.systemd.services."frigate-config-setup".script
-    ];
+    ]
+    ++ lib.optional (plusApiKeySecret != null) config.age.secrets.${plusApiKeySecret}.file;
   };
 
   systemd.services."frigate-config-setup" = {
@@ -301,6 +309,9 @@ in
     # was first pulled. Read the release notes' breaking changes when bumping.
     image = "ghcr.io/blakeblackshear/frigate:0.18.4@sha256:8fb6d291e58e6ace8bf597a88090b54a4227f01f52573f3c7aec421e3de9821b";
     privileged = true;
+    environmentFiles = lib.optional (
+      plusApiKeySecret != null
+    ) config.age.secrets.${plusApiKeySecret}.path;
     environment = {
       # The default iHD (intel-media-driver) VAAPI backend is unstable on this
       # Coffee Lake iGPU under concurrent scale_vaapi+hwdownload decode across
@@ -325,6 +336,8 @@ in
       "/etc/localtime:/etc/localtime:ro"
       "${videoPath}:/media/frigate"
       "/var/lib/frigate-config:/config:rw"
+    ]
+    ++ lib.optionals (plusModel == null) [
       "${yolov9Model}:/config/model_cache/${yolov9ModelFile}:ro"
       "${yolov9Labelmap}:/config/${yolov9LabelmapFile}:ro"
     ];

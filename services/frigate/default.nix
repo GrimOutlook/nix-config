@@ -1,5 +1,6 @@
 {
   cameraConfigs,
+  birdseye ? { },
   streams,
   secretFiles,
   secretEnvironment,
@@ -167,7 +168,7 @@ let
       });
     };
 
-    inherit cameras;
+    inherit cameras birdseye;
 
     # go2rtc streams aren't auto-derived from a camera's ffmpeg.inputs --
     # Frigate requires an explicit entry here for go2rtc/MSE-based live view

@@ -77,7 +77,7 @@ in
               Alt+Space allow-inhibiting=false { ${lookToggle} }
             ''}
             Mod+Q { toggle-overview; }
-            Mod+Escape { close-window; }
+            Mod+Shift+Escape { close-window; }
             Mod+F { maximize-column; }
             Mod+Shift+Space { toggle-window-floating; }
             Mod+H { focus-column-left; }
@@ -100,7 +100,7 @@ in
             Mod+Ctrl+BracketRight { move-column-to-workspace-down; }
             Mod+Tab { toggle-column-tabbed-display; }
             Mod+R { switch-preset-column-width; }
-            Mod+Shift+Escape { power-off-monitors; }
+            Mod+Shift+Delete { spawn "${pkgs.runtimeShell}" "-c" "${pkgs.swaylock}/bin/swaylock --daemonize && ${pkgs.niri}/bin/niri msg action power-off-monitors"; }
             Mod+Shift+E { quit; }
             Mod+WheelScrollDown { focus-workspace-down; }
             Mod+WheelScrollUp { focus-workspace-up; }

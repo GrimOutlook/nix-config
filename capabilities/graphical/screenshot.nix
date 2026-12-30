@@ -87,6 +87,8 @@ in
           "$mainMod, PRINT, exec, ${lib.getExe screenshot-annotate}"
           # Manual screenshot that saves to clipboard and closes on selection.
           ", PRINT, exec, ${lib.getExe screenshot-clipboard}"
+          "CTRL, PRINT, exec, ${lib.getExe screenshot-clipboard}"
+          "CTRL SHIFT, PRINT, exec, ${lib.getExe screenshot-clipboard}"
         ]
       );
     };
@@ -102,6 +104,8 @@ in
     '';
     host.niri.extraBinds = lib.mkIf config.host.niri.enable ''
       Print { screenshot; }
+      Ctrl+Print { screenshot; }
+      Ctrl+Shift+Print { screenshot; }
       Mod+Print { spawn "${
         lib.getExe (
           pkgs.writeShellApplication {
